@@ -985,8 +985,13 @@ static bool convert_port(const char *buf, size_t buf_len, uint16_t *port)
 	memcpy(port_buf, buf, len);
 	port_buf[len] = '\0';
 
+	if (port_buf[0] < '0' || port_buf[0] > '9') {
+		return false;
+	}
+
+	errno = 0;
 	tmp = strtoul(port_buf, &endptr, 10);
-	if (*endptr != '\0' ||
+	if (errno != 0 || *endptr != '\0' ||
 	    ((unsigned long)(unsigned short)tmp != tmp)) {
 		return false;
 	}
